@@ -1,4 +1,4 @@
--- vim.g.netrw_banner = 0                  --hide the top banner
+vim.g.netrw_banner = 0                  -- hide the top banner
 vim.g.netrw_liststyle = 3               -- treeview
 vim.g.netrw_winsize = 20                -- fix the left split width
 vim.g.netrw_browse_split = 4            -- open files in previous window

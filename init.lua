@@ -58,6 +58,7 @@ vim.opt.maxmempattern = 20000
 
 -- File handling
 vim.opt.swapfile = false -- Don't create swap files
+vim.opt.shell = "bash"   -- Use bash as the default shell
 vim.opt.undofile = true  -- Persistent undo
 vim.opt.updatetime = 300 -- Faster completion
 vim.opt.timeoutlen = 500 -- Key timeout duration

@@ -1,14 +1,13 @@
 -- REQUIRES (manual): opencode CLI installed and on PATH (already present at
 -- ~/.var/app/io.neovim.nvim/data/node/bin/opencode)
--- REQUIRES (manual): lsof shim on PATH (~/.var/app/io.neovim.nvim/data/node/bin/lsof
--- -> `flatpak-spawn --host lsof "$@"`) -- the Flatpak sandbox has no lsof, and
--- opencode.nvim's server discovery shells out to it to find the ephemeral port
--- of a running `opencode --port` process. See docs/superpowers/specs/2026-07-07-opencode-integration-design.md
+-- OpenCode V2 registers its background service in
+-- $XDG_STATE_HOME/opencode/service.json, so opencode.nvim discovers it
+-- directly -- no `--port` flag or lsof shim is needed.
 vim.pack.add({
-  { src = "https://github.com/nickjvandyke/opencode.nvim", version = vim.version.range("*") },
+  { src = "https://github.com/nickjvandyke/opencode.nvim" },
 })
 
-local opencode_cmd = "opencode --port"
+local opencode_cmd = "opencode"
 local opencode_term_opts = {
   win = { position = "right", width = 0.35, enter = false },
 }

@@ -80,16 +80,15 @@ vim.keymap.set("n", "<leader>sk", function() picker.keymaps() end, { desc = "Key
 vim.keymap.set("n", "<leader>sl", function() picker.loclist() end, { desc = "Location List" })
 vim.keymap.set("n", "<leader>sm", function() picker.marks() end, { desc = "Marks" })
 vim.keymap.set("n", "<leader>sM", function() picker.man() end, { desc = "Man Pages" })
-vim.keymap.set("n", "<leader>sp", function() picker.lazy() end, { desc = "Search for Plugin Spec" })
 vim.keymap.set("n", "<leader>sq", function() picker.qflist() end, { desc = "Quickfix List" })
 vim.keymap.set("n", "<leader>sR", function() picker.resume() end, { desc = "Resume" })
-vim.keymap.set("n", "<leader>su", function() picker.undo() end, { desc = "Undo History" })
 vim.keymap.set("n", "<leader>uC", function() picker.colorschemes() end, { desc = "Colorschemes" })
 
 -- LSP
 vim.keymap.set("n", "gd", function() picker.lsp_definitions() end, { desc = "Goto Definition" })
 vim.keymap.set("n", "gD", function() picker.lsp_declarations() end, { desc = "Goto Declaration" })
-vim.keymap.set("n", "gr", function() picker.lsp_references() end, { nowait = true, desc = "References" })
+-- grr instead of a bare `gr`: a `gr` mapping would shadow the built-in grn/gra/gri/grt/grx
+vim.keymap.set("n", "grr", function() picker.lsp_references() end, { desc = "References" })
 vim.keymap.set("n", "gI", function() picker.lsp_implementations() end, { desc = "Goto Implementation" })
 vim.keymap.set("n", "gy", function() picker.lsp_type_definitions() end, { desc = "Goto T[y]pe Definition" })
 vim.keymap.set("n", "gai", function() picker.lsp_incoming_calls() end, { desc = "C[a]lls Incoming" })

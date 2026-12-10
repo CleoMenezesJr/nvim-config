@@ -12,6 +12,10 @@ vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagn
 vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 vim.keymap.set('t', '<C-Space>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
+-- Undo tree (built-in since 0.12, shipped as an optional package)
+vim.cmd.packadd("nvim.undotree")
+vim.keymap.set("n", "<leader>su", "<cmd>Undotree<cr>", { desc = "Undo Tree" })
+
 -- Better paste behavior
 vim.keymap.set("x", "<leader>p", '"_dP', { desc = "Paste without yanking" })
 

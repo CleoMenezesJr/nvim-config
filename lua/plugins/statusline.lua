@@ -34,18 +34,75 @@ vim.api.nvim_create_autocmd("LspProgress", {
   end,
 })
 
+-- Project-wide git status: comes from the repo of the current working
+-- directory, so it shows no matter which buffer is focused.
+local repo = { branch = nil, ahead = 0, behind = 0 }
+local repo_busy = false
+
+local function git(args, on_exit)
+  vim.system(vim.list_extend({ "git" }, args), {
+    cwd = vim.fn.getcwd(),
+    text = true,
+    -- never hang waiting for a password/passphrase in the background
+    env = { GIT_TERMINAL_PROMPT = "0", GIT_SSH_COMMAND = vim.env.GIT_SSH_COMMAND or "ssh -o BatchMode=yes" },
+  }, on_exit)
+end
+
+local function refresh_repo()
+  if repo_busy then return end
+  repo_busy = true
+  git({ "status", "--porcelain=v2", "--branch", "--untracked-files=no", "--ignore-submodules" }, function(res)
+    local new = { branch = nil, ahead = 0, behind = 0 }
+    if res.code == 0 then
+      local oid
+      for line in res.stdout:gmatch("[^\n]+") do
+        oid = line:match("^# branch%.oid (%x+)") or oid
+        new.branch = line:match("^# branch%.head (.+)") or new.branch
+        local a, b = line:match("^# branch%.ab %+(%d+) %-(%d+)")
+        if a then new.ahead, new.behind = tonumber(a), tonumber(b) end
+      end
+      if new.branch == "(detached)" then new.branch = oid and oid:sub(1, 7) or "HEAD" end
+    end
+    vim.schedule(function()
+      repo_busy = false
+      if new.branch ~= repo.branch or new.ahead ~= repo.ahead or new.behind ~= repo.behind then
+        repo = new
+        vim.cmd.redrawstatus()
+      end
+    end)
+  end)
+end
+
+-- Fetch in the background so commits pushed to origin show up as "behind".
+local function fetch_repo()
+  git({ "fetch", "--quiet", "--no-tags" }, vim.schedule_wrap(refresh_repo))
+end
+
+vim.api.nvim_create_autocmd({ "VimEnter", "DirChanged", "FocusGained", "BufWritePost", "TermLeave", "TermClose" }, {
+  group = vim.api.nvim_create_augroup("statusline-repo", { clear = true }),
+  callback = function(ev)
+    refresh_repo()
+    if ev.event == "VimEnter" or ev.event == "DirChanged" then fetch_repo() end
+  end,
+})
+assert(vim.uv.new_timer()):start(10000, 10000, vim.schedule_wrap(refresh_repo))   -- local state, cheap
+assert(vim.uv.new_timer()):start(300000, 300000, vim.schedule_wrap(fetch_repo))   -- origin, every 5 min
+
 local function get_git()
-  local dict = vim.b.gitsigns_status_dict
-  if not dict then
-    return " "
+  local project = ""
+  if repo.branch then
+    local sync = (repo.ahead > 0 and (" ⇡" .. repo.ahead) or "") .. (repo.behind > 0 and (" ⇣" .. repo.behind) or "")
+    project = "%#StlGit#  " .. repo.branch:gsub("%%", "%%%%") .. sync .. " %*"
   end
-  local branch = dict.head and (" " .. dict.head .. " ") or ""
+
+  -- Per-file: lines added/changed/removed in the current buffer (gitsigns)
+  local dict = vim.b.gitsigns_status_dict or {}
   local added = dict.added and dict.added > 0 and ("%#DiagnosticInfo# +" .. dict.added .. "%*") or ""
   local changed = dict.changed and dict.changed > 0 and ("%#DiagnosticWarn# ~" .. dict.changed .. "%*") or ""
   local removed = dict.removed and dict.removed > 0 and ("%#DiagnosticError# -" .. dict.removed .. "%*") or ""
 
   local diff = added .. changed .. removed
-  return branch and "%#StlGit# " .. branch .. "%*" .. diff .. (string.len(diff) > 0 and "  " or " ") or ""
+  return project .. diff .. (string.len(diff) > 0 and "  " or " ")
 end
 
 function _G._statusline()

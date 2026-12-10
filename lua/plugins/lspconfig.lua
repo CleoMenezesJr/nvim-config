@@ -48,23 +48,18 @@ local servers = {
   },
 }
 
--- Setup servers
-local capabilities = vim.lsp.protocol.make_client_capabilities()
-capabilities.textDocument.completion.completionItem.snippetSupport = true
-
+-- Setup servers (default capabilities already include snippet support)
 for server, config in pairs(servers) do
-  -- config.capabilities = require('blink.cmp').get_lsp_capabilities(config.capabilities)
-  config.capabilities = capabilities
-
+  vim.lsp.config(server, config)
   vim.lsp.enable(server)
-  if config then
-    vim.lsp.config(server, config)
-  end
 end
 
--- LSP config
+-- LSP features
 vim.lsp.inlay_hint.enable()
 vim.lsp.inline_completion.enable()
+vim.lsp.linked_editing_range.enable(true) -- editing an HTML/Vue opening tag renames its closing tag
+vim.lsp.on_type_formatting.enable()       -- format as you type, for servers that support it
+vim.lsp.codelens.enable(true)             -- code lenses as virtual lines; run with grx
 vim.diagnostic.config({
   virtual_text = true,
   -- virtual_lines = true,
@@ -76,14 +71,6 @@ vim.opt.completeopt = { "menuone", "noinsert", "preinsert", "popup" }
 
 -- Hides the ins-completion-menu messages. See `:h shm-c`
 vim.opt.shortmess:append "c"
-
--- Make completion menu appear whenever you type something.
--- Example from: https://neovim.io/doc/user/lsp.html#lsp-attach
--- Optional: trigger autocompletion on EVERY keypress. May be slow!
-local chars = {}
-for i = 32, 126 do
-  table.insert(chars, string.char(i))
-end
 
 -- LSP auto completion
 local kind_icons = {
@@ -142,53 +129,24 @@ local kind_hl = {
   TypeParameter = 'Type',
 }
 
-local kind_map = {
-  [1] = "Text",
-  [2] = "Method",
-  [3] = "Function",
-  [4] = "Constructor",
-  [5] = "Field",
-  [6] = "Variable",
-  [7] = "Class",
-  [8] = "Interface",
-  [9] = "Module",
-  [10] = "Property",
-  [11] = "Unit",
-  [12] = "Value",
-  [13] = "Enum",
-  [14] = "Keyword",
-  [15] = "Snippet",
-  [16] = "Color",
-  [17] = "File",
-  [18] = "Reference",
-  [19] = "Folder",
-  [20] = "EnumMember",
-  [21] = "Constant",
-  [22] = "Struct",
-  [23] = "Event",
-  [24] = "Operator",
-  [25] = "TypeParameter",
-}
-
 vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(ev)
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
-    if client ~= nil and client:supports_method("textDocument/completion") then
-      client.server_capabilities.completionProvider.triggerCharacters = chars
-      vim.lsp.completion.enable(true, ev.data.client_id, ev.buf, {
-        autotrigger = true,
-        convert = function(item)
-          local kind = vim.lsp.protocol.CompletionItemKind[item.kind] or 'Text'
-          local icon = kind_icons[kind] or ''
-          local label = item.label or ''
-          return {
-            abbr = icon .. ' ' .. label,
-            kind_text = kind,
-            kind = kind_map[item.kind] or item.kind,
-            abbr_hlgroup = kind_hl[kind]
-          }
-        end,
-      })
-    end
+    if not (client and client:supports_method("textDocument/completion")) then return end
+    vim.lsp.completion.enable(true, client.id, ev.buf, {
+      autotrigger = true, -- server trigger characters ("." ":" "<" …)
+      convert = function(item)
+        local kind = vim.lsp.protocol.CompletionItemKind[item.kind] or 'Text'
+        return {
+          abbr = (kind_icons[kind] or '') .. ' ' .. (item.label or ''),
+          kind = kind,
+          abbr_hlgroup = kind_hl[kind],
+        }
+      end,
+    })
+    -- Native autocompletion (0.12): open the menu on every keystroke, fed by
+    -- the LSP omnifunc, instead of faking every character as a trigger.
+    vim.bo[ev.buf].autocomplete = true
+    vim.bo[ev.buf].complete = "o"
   end,
 })

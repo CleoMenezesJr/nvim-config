@@ -66,7 +66,9 @@ function _G._statusline(focused)
   local is_modified = vim.api.nvim_get_option_value("modified", { buf = 0 })
   local modified_icon = is_modified and " " or ""
 
-  local filetype_icon = require('nvim-web-devicons').get_icon(vim.b.rel_path or "%f", vim.bo.filetype, { default = true })
+  -- devicons may not be installed yet (e.g. while vim.pack's install prompt redraws the screen)
+  local ok, devicons = pcall(require, 'nvim-web-devicons')
+  local filetype_icon = ok and devicons.get_icon(vim.b.rel_path or "%f", vim.bo.filetype, { default = true }) or ""
   local filetype = (filetype_icon .. " " .. vim.bo.filetype):match("^%s*(.-)%s*$")
 
 

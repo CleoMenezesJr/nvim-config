@@ -67,7 +67,7 @@ function _G._statusline(focused)
   local modified_icon = is_modified and " " or ""
 
   local filetype_icon = require('nvim-web-devicons').get_icon(vim.b.rel_path or "%f", vim.bo.filetype, { default = true })
-  local filetype = filetype_icon .. " " .. vim.bo.filetype
+  local filetype = (filetype_icon .. " " .. vim.bo.filetype):match("^%s*(.-)%s*$")
 
 
   if focused then
@@ -77,8 +77,7 @@ function _G._statusline(focused)
         get_git() ..
         path .. modified_icon .. lsp_progress .. "%=" .. diag .. "  " .. filetype .. "  " .. "%l:%c"
   else
-    return "%*" ..
-        path .. modified_icon .. lsp_progress .. "%=" .. diag .. "  " .. filetype .. "  " .. "%l:%c"
+    return "%*" .. path .. modified_icon .. lsp_progress .. "%=" .. diag .. "  " .. filetype .. "  " .. "%l:%c"
   end
 end
 

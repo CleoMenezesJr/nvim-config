@@ -34,3 +34,25 @@ vim.keymap.set("n", "<leader>aoA", function() require("opencode").prompt("@buffe
   { desc = "OpenCode add current file" })
 vim.keymap.set({ "n", "x" }, "aggo", function() return require("opencode").operator("@this ") end,
   { desc = "Append range to OpenCode", expr = true })
+
+-- The edit diff opens in a new tab, away from the opencode sidebar. Show the
+-- opencode terminal in that tab too and focus it, so the edit can be answered
+-- in the TUI while the diff stays visible (the tab closes once it is answered).
+vim.api.nvim_create_autocmd("User", {
+  pattern = "OpencodeEvent:permission.asked",
+  callback = function()
+    vim.schedule(function()
+      if not vim.wo.diff then return end -- no diff tab was opened for this request
+      local term = require("snacks.terminal").get(opencode_cmd, vim.tbl_extend("force", opencode_term_opts, { create = false }))
+      if not (term and term.buf and vim.api.nvim_buf_is_valid(term.buf)) then return end
+      for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        if vim.api.nvim_win_get_buf(win) == term.buf then
+          return vim.api.nvim_set_current_win(win)
+        end
+      end
+      vim.cmd("botright vsplit")
+      vim.api.nvim_win_set_buf(0, term.buf)
+      vim.api.nvim_win_set_width(0, math.floor(vim.o.columns * opencode_term_opts.win.width))
+    end)
+  end,
+})

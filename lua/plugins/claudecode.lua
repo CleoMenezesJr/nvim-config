@@ -16,7 +16,7 @@ require("claudecode").setup({
   diff_opts = {
     layout = "vertical",
     open_in_new_tab = false,
-    keep_terminal_focus = false,
+    keep_terminal_focus = true, -- stay in Claude so diff buffers are never sent as context
   },
 })
 

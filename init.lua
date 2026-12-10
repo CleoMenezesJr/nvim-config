@@ -118,6 +118,7 @@ vim.opt.splitright = true -- Vertical splits go right
 
 require('config.keymap')
 require('config.autocmd')
+require('config.pack-lock') -- must run before any vim.pack.add()
 
 require('plugins.theme')
 require('plugins.netrw')

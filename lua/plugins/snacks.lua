@@ -22,7 +22,8 @@ require('snacks').setup({
   words = { enabled = false },
   dim = { enabled = false },
   gh = { enabled = false },
-  image = { enabled = false },
+  -- Images (kitty graphics protocol) only where the terminal can draw them: Ghostty.
+  image = { enabled = vim.env.TERM_PROGRAM == "ghostty" or vim.env.TERM == "xterm-ghostty" },
   layout = { enabled = false },
   lazygit = { enabled = false },
   profiler = { enabled = false },

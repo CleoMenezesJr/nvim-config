@@ -110,6 +110,22 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
   end,
 })
 
+-- Always start in insert mode when focusing the claude/opencode terminal
+vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter" }, {
+  group = augroup,
+  pattern = "term://*",
+  callback = function(ev)
+    local name = vim.api.nvim_buf_get_name(ev.buf)
+    if not (name:find("claude") or name:find("opencode")) then return end
+    -- defer: the window switch may still be in progress
+    vim.schedule(function()
+      if vim.api.nvim_get_current_buf() == ev.buf and vim.api.nvim_get_mode().mode ~= "t" then
+        vim.cmd.startinsert()
+      end
+    end)
+  end,
+})
+
 -- Auto-update plugins on startup at most once every 12 hours; ask to restart if any were updated
 vim.api.nvim_create_autocmd("VimEnter", {
   once = true,

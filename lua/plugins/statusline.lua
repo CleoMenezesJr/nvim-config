@@ -48,7 +48,7 @@ local function get_git()
   return branch and "%#StlGit# " .. branch .. "%*" .. diff .. (string.len(diff) > 0 and "  " or " ") or ""
 end
 
-function _G._statusline(focused)
+function _G._statusline()
   local mode = " " .. (vim.fn.mode() and modes[vim.fn.mode()] or "")
   local path = ((string.len(vim.b.rel_path or "%f") ~= 0) and " " or "") .. (vim.b.rel_path or "%f")
 
@@ -72,15 +72,11 @@ function _G._statusline(focused)
   local filetype = (filetype_icon .. " " .. vim.bo.filetype):match("^%s*(.-)%s*$")
 
 
-  if focused then
-    return "%#StlMode# " ..
-        mode ..
-        " %*" ..
-        get_git() ..
-        path .. modified_icon .. lsp_progress .. "%=" .. diag .. "  " .. filetype .. "  " .. "%l:%c"
-  else
-    return "%*" .. path .. modified_icon .. lsp_progress .. "%=" .. diag .. "  " .. filetype .. "  " .. "%l:%c"
-  end
+  return "%#StlMode# " ..
+      mode ..
+      " %*" ..
+      get_git() ..
+      path .. modified_icon .. lsp_progress .. "%=" .. diag .. "  " .. filetype .. "  " .. "%l:%c"
 end
 
 vim.api.nvim_create_autocmd("BufEnter", {
@@ -102,5 +98,6 @@ vim.api.nvim_create_autocmd("DiagnosticChanged", {
   end,
 })
 
-vim.go.statusline =
-"%{%(nvim_get_current_win()==#g:actual_curwin) ? luaeval('_statusline(true)') : luaeval('_statusline(false)')%}"
+-- One statusline at the bottom of the screen, showing the current window
+vim.o.laststatus = 3
+vim.o.statusline = "%!v:lua._statusline()"

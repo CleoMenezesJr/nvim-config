@@ -17,10 +17,17 @@ vim.api.nvim_create_autocmd("BufReadPost", {
     local mark = vim.api.nvim_buf_get_mark(args.buf, '"')
     local line_count = vim.api.nvim_buf_line_count(args.buf)
     if mark[1] > 0 and mark[1] <= line_count then
-      vim.api.nvim_win_set_cursor(0, mark)
-      -- defer centering slightly so it's applied after render
+      local win = vim.fn.bufwinid(args.buf)
+      if win == -1 then return end
+      vim.api.nvim_win_set_cursor(win, mark)
+      -- defer centering slightly so it's applied after render. No `normal! zz`: it
+      -- fails when focus is in a terminal (e.g. a diff opened while in Claude).
       vim.schedule(function()
-        vim.cmd("normal! zz")
+        if not vim.api.nvim_win_is_valid(win) then return end
+        vim.api.nvim_win_call(win, function()
+          local top = mark[1] - math.floor(vim.api.nvim_win_get_height(win) / 2)
+          vim.fn.winrestview({ topline = math.max(1, top) })
+        end)
       end)
     end
   end,

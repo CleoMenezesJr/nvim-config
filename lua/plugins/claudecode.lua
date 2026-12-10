@@ -15,7 +15,8 @@ require("claudecode").setup({
   },
   diff_opts = {
     layout = "vertical",
-    open_in_new_tab = false,
+    open_in_new_tab = true, -- diff gets its own tab: before/after use all the room left by Claude
+    hide_terminal_in_new_tab = false, -- and the Claude terminal is shown beside it
     keep_terminal_focus = true, -- stay in Claude so diff buffers are never sent as context
   },
 })

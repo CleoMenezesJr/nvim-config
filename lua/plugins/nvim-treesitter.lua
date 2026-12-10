@@ -6,6 +6,15 @@ vim.pack.add({
 
 local ts = require("nvim-treesitter")
 
+-- An old checkout of the `master` branch lacks this API; vim.pack does not switch
+-- the branch of an installed plugin on its own, so ask for a sync and bail out.
+if type(ts.get_available) ~= "function" then
+  vim.schedule(function()
+    vim.notify("nvim-treesitter is on the old `master` branch: run :PackSync and restart", vim.log.levels.WARN)
+  end)
+  return
+end
+
 -- Parsers installed up front. Any other language is installed the first time
 -- a file of that type is opened.
 local ensure_installed = {

@@ -45,15 +45,6 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- Syntax Highlighting for dotenv files
-vim.api.nvim_create_autocmd("BufRead", {
-  group = vim.api.nvim_create_augroup("dotenv_ft", { clear = true }),
-  pattern = { ".env", ".env.*" },
-  callback = function()
-    vim.bo.filetype = "dosini"
-  end,
-})
-
 -- Show cursorline only in active window
 vim.api.nvim_create_autocmd({ "WinEnter", "BufEnter" }, {
   group = vim.api.nvim_create_augroup("active_cursorline", { clear = true }),
@@ -65,15 +56,21 @@ vim.api.nvim_create_autocmd({ "WinLeave", "BufLeave" }, {
   callback = function() vim.opt_local.cursorline = false end,
 })
 
--- Format on save
+-- Format on save, with every attached client that can format the buffer.
+-- One BufWritePre per buffer; the group is created once so attaching a client to
+-- another buffer doesn't wipe the autocmds of the previous ones.
+local format_group = vim.api.nvim_create_augroup("AutoFormatting", { clear = true })
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("lsp", { clear = true }),
   callback = function(args)
+    vim.api.nvim_clear_autocmds({ group = format_group, buffer = args.buf })
     vim.api.nvim_create_autocmd("BufWritePre", {
       buffer = args.buf,
-      group = vim.api.nvim_create_augroup('AutoFormatting', {}),
+      group = format_group,
       callback = function()
-        vim.lsp.buf.format { async = false, id = args.data.client_id }
+        if #vim.lsp.get_clients({ bufnr = args.buf, method = "textDocument/formatting" }) > 0 then
+          vim.lsp.buf.format({ bufnr = args.buf, async = false })
+        end
       end,
     })
   end

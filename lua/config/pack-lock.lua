@@ -13,30 +13,63 @@ local function notify(msg, level)
   vim.schedule(function() vim.notify('vim.pack: ' .. msg, level) end)
 end
 
-local function commit_lockfile()
+local function commit_lockfile(sync)
+  local function on_commit(res)
+    if res.code == 0 then
+      notify('lockfile commitado', vim.log.levels.INFO)
+    else
+      notify('falha ao commitar o lockfile\n' .. (res.stderr or ''), vim.log.levels.WARN)
+    end
+  end
+  local commit_cmd = { 'git', 'commit', '--quiet', '--only', '-m', 'chore(pack): update lockfile', '--', lockfile }
+  local diff_cmd = { 'git', 'diff', 'HEAD', '--quiet', '--', lockfile }
   -- exit code 1 = lockfile differs from HEAD; 0 = nothing to do; other = error
-  vim.system({ 'git', 'diff', 'HEAD', '--quiet', '--', lockfile }, { cwd = config_dir }, function(diff)
-    if diff.code ~= 1 then return end
-    vim.system({
-      'git', 'commit', '--quiet', '--only', '-m', 'chore(pack): update lockfile', '--', lockfile,
-    }, { cwd = config_dir, text = true }, function(res)
-      if res.code == 0 then
-        notify('lockfile commitado', vim.log.levels.INFO)
-      else
-        notify('falha ao commitar o lockfile\n' .. (res.stderr or ''), vim.log.levels.WARN)
-      end
-    end)
+  if sync then
+    if vim.system(diff_cmd, { cwd = config_dir }):wait().code == 1 then
+      vim.system(commit_cmd, { cwd = config_dir, text = true }):wait()
+    end
+    return
+  end
+  vim.system(diff_cmd, { cwd = config_dir }, function(diff)
+    if diff.code == 1 then vim.system(commit_cmd, { cwd = config_dir, text = true }, on_commit) end
   end)
 end
+
+local pending = false
+local group = vim.api.nvim_create_augroup('pack-lock-autocommit', { clear = true })
 
 -- PackChanged fires once per plugin, before the lockfile is written, so wait
 -- until the whole batch is done before committing.
 vim.api.nvim_create_autocmd('PackChanged', {
-  group = vim.api.nvim_create_augroup('pack-lock-autocommit', { clear = true }),
+  group = group,
   callback = function()
+    pending = true
     timer:stop()
-    timer:start(2000, 0, vim.schedule_wrap(commit_lockfile))
+    timer:start(2000, 0, vim.schedule_wrap(function()
+      pending = false
+      commit_lockfile(false)
+    end))
   end,
+})
+
+-- Neovim may quit (e.g. the "Restart Neovim?" prompt after the startup
+-- auto-update) before the timer fires: commit synchronously on the way out.
+vim.api.nvim_create_autocmd('VimLeavePre', {
+  group = group,
+  callback = function()
+    if not pending then return end
+    pending = false
+    timer:stop()
+    commit_lockfile(true)
+  end,
+})
+
+-- Safety net: pick up lockfile changes left behind by a session that was
+-- killed or crashed before it could commit.
+vim.api.nvim_create_autocmd('VimEnter', {
+  group = group,
+  once = true,
+  callback = function() commit_lockfile(false) end,
 })
 
 -- Remove plugins that are on disk/in the lockfile but no longer vim.pack.add()-ed

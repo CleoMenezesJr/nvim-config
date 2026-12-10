@@ -22,13 +22,22 @@ local modes = {
 
 
 local lsp_progress = ""
+-- `title` only comes with "begin" and `percentage` is optional in every message,
+-- so keep each task's title by token and show the percentage only when sent.
+local progress_titles = {}
 vim.api.nvim_create_autocmd("LspProgress", {
   callback = function(ev)
-    local value = ev.data.params.value
-    if value.kind ~= "end" then
-      lsp_progress = "%#StlWorkspace#  " .. value.title .. " " .. value.percentage .. "%%" .. " %*"
-    else
+    local params = ev.data.params
+    local value = params.value
+    local key = ev.data.client_id .. ":" .. tostring(params.token)
+    if value.kind == "end" then
+      progress_titles[key] = nil
       lsp_progress = ""
+    else
+      if value.title then progress_titles[key] = value.title end
+      local text = progress_titles[key] or value.message or ""
+      if value.percentage then text = text .. " " .. value.percentage .. "%%" end
+      lsp_progress = "%#StlWorkspace#  " .. text .. " %*"
     end
     vim.cmd.redrawstatus()
   end,

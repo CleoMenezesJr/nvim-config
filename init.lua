@@ -42,7 +42,6 @@ vim.opt.colorcolumn = "150"                       -- Show column at 100 characte
 vim.opt.showmatch = true                          -- Highlight matching brackets
 vim.opt.matchtime = 10                            -- How long to show matching bracket
 vim.opt.cmdheight = 1                             -- Command line height
-vim.opt.completeopt = "menuone,noinsert,noselect" -- Completion options
 vim.opt.showmode = false                          -- Don't show mode in command line
 vim.opt.pumheight = 10                            -- Popup menu height
 vim.opt.pumblend = 10                             -- Popup menu transparency
@@ -51,6 +50,8 @@ vim.opt.conceallevel = 0                          -- Don't hide markup
 vim.opt.concealcursor = ""                        -- Don't hide cursor line markup
 vim.opt.synmaxcol = 300                           -- Syntax highlighting limit
 vim.opt.winborder = 'rounded'                     -- Set the default border for all floating windows
+vim.opt.pumborder = 'rounded'                     -- Same border for the completion popup menu
+vim.opt.pummaxwidth = 60                          -- Keep the completion popup menu from getting too wide
 
 -- Performance improvements
 vim.opt.redrawtime = 4000
@@ -124,9 +125,9 @@ require('plugins.theme')
 require('plugins.netrw')
 require('plugins.statusline')
 require('plugins.lazydev')
+require('plugins.mason') -- before treesitter: provides the tree-sitter CLI
 require('plugins.nvim-treesitter')
 require('plugins.mini')
-require('plugins.mason')
 require('plugins.lspconfig')
 require('plugins.gitsigns')
 require('plugins.snacks')

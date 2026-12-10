@@ -1,5 +1,6 @@
--- REQUIRES (manual): npm install -g @anthropic-ai/claude-code inside the Neovim Flatpak
--- REQUIRES (manual): claude auth login (inside the Flatpak)
+-- REQUIRES (manual): Claude Code installed with its native installer from inside the
+-- Neovim Flatpak (binary at ~/.local/bin/claude, added to PATH in init.lua), and
+-- `claude auth login` run inside the Flatpak.
 vim.pack.add({ "https://github.com/coder/claudecode.nvim" })
 
 require("claudecode").setup({

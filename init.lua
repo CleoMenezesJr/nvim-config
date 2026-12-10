@@ -113,6 +113,16 @@ vim.opt.foldlevel = 99                               -- Start with all folds ope
 vim.opt.splitbelow = true -- Horizontal splits go below
 vim.opt.splitright = true -- Vertical splits go right
 
+-- CLIs installed by their native installers live outside the Flatpak's PATH:
+-- claude in ~/.local/bin, opencode in ~/.opencode/bin. claudecode.nvim and
+-- opencode.nvim launch them by name, and only CLIs they launch connect back to
+-- Neovim (diff view, buffer reload). Appended so they never shadow Flatpak tools.
+for _, dir in ipairs({ vim.fn.expand("~/.local/bin"), vim.fn.expand("~/.opencode/bin") }) do
+  if vim.fn.isdirectory(dir) == 1 and not vim.list_contains(vim.split(vim.env.PATH, ":"), dir) then
+    vim.env.PATH = vim.env.PATH .. ":" .. dir
+  end
+end
+
 -- ============================================================================
 -- IMPORTS
 -- ============================================================================

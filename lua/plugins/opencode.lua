@@ -1,5 +1,5 @@
--- REQUIRES (manual): opencode CLI installed and on PATH (already present at
--- ~/.var/app/io.neovim.nvim/data/node/bin/opencode)
+-- REQUIRES (manual): opencode CLI installed with its native installer
+-- (binary at ~/.opencode/bin/opencode, added to PATH in init.lua)
 -- OpenCode V2 registers its background service in
 -- $XDG_STATE_HOME/opencode/service.json, so opencode.nvim discovers it
 -- directly -- no `--port` flag or lsof shim is needed.

@@ -154,10 +154,22 @@ function _G._statusline()
       path .. modified_icon .. lsp_progress .. "%=" .. diag .. "  " .. filetype .. "  " .. "%l:%c"
 end
 
+-- Friendly names for terminals running these programs, instead of the
+-- raw "term://cwd//pid:cmd" buffer name.
+local term_labels = { claude = "Claude Code", opencode = "OpenCode" }
+
 -- Path shown in the statusline: relative to the file's git root, or ~-relative.
-vim.api.nvim_create_autocmd("BufEnter", {
+vim.api.nvim_create_autocmd({ "BufEnter", "TermOpen" }, {
   callback = function(ev)
     local file = vim.api.nvim_buf_get_name(ev.buf)
+    if vim.startswith(file, "term://") then
+      local exe = (file:match("^term://.-//%d+:(.*)$") or ""):match("^%s*(%S+)") or ""
+      local label = term_labels[vim.fs.basename(exe)]
+      if label then
+        vim.b[ev.buf].rel_path = label
+        return
+      end
+    end
     local root = file ~= "" and vim.fs.root(ev.buf, ".git") or nil
     if root and vim.startswith(file, root .. "/") then
       vim.b[ev.buf].rel_path = file:sub(#root + 2)

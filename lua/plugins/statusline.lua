@@ -114,16 +114,18 @@ local function get_git()
   return project .. diff .. (string.len(diff) > 0 and "  " or " ")
 end
 
--- Diagnostics segment, rendered by the built-in vim.diagnostic.status()
-local labels = { " ", " ", " ", " " }
+-- Diagnostics segment, rendered by the built-in vim.diagnostic.status(), with
+-- the sign column icons (vim.diagnostic.config().signs.text, lspconfig.lua)
 local hls = { "DiagnosticError", "DiagnosticWarn", "DiagnosticInfo", "DiagnosticHint" }
 vim.diagnostic.config({
   status = {
     format = function(counts)
+      local signs = vim.diagnostic.config().signs
+      local labels = type(signs) == "table" and signs.text or {}
       local parts = {}
       for i = 1, 4 do
         if (counts[i] or 0) > 0 then
-          parts[#parts + 1] = "%#" .. hls[i] .. "#" .. labels[i] .. counts[i] .. "%* "
+          parts[#parts + 1] = "%#" .. hls[i] .. "#" .. (labels[i] or "") .. counts[i] .. "%* "
         end
       end
       return table.concat(parts)

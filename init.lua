@@ -9,6 +9,7 @@ vim.opt.cursorline = true      -- Highlight current line
 vim.opt.wrap = true            -- Wrap lines
 vim.opt.scrolloff = 10         -- Keep 10 lines above/below cursor
 vim.opt.sidescrolloff = 8      -- Keep 8 columns left/right of cursor
+vim.opt.scrolloffpad = 1       -- Keep scrolloff (cursor away from the edge) at the end of the file too
 vim.g.have_nerd_font = true    -- Make Nerd Font aware
 
 -- -- Key mappings
@@ -52,6 +53,8 @@ vim.opt.synmaxcol = 300                           -- Syntax highlighting limit
 vim.opt.winborder = 'rounded'                     -- Set the default border for all floating windows
 vim.opt.pumborder = 'rounded'                     -- Same border for the completion popup menu
 vim.opt.pummaxwidth = 60                          -- Keep the completion popup menu from getting too wide
+vim.opt.previewpopup = 'border:rounded'           -- Preview window (:pedit, :ptag, ...) as a float
+vim.opt.shortmess:append('u')                     -- No undo/redo messages
 
 -- Performance improvements
 vim.opt.redrawtime = 4000
@@ -106,6 +109,8 @@ vim.opt.guicursor =
 vim.opt.foldmethod = "expr"                          -- Use expression for folding
 vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()" -- Use treesitter for folding
 vim.opt.foldlevel = 99                               -- Start with all folds open
+vim.opt.foldtext = ""                                -- Closed folds keep their syntax highlighting
+-- LSP folding ranges replace the treesitter folds when the server provides them (lspconfig.lua)
 
 -- Split behavior
 vim.opt.splitbelow = true -- Horizontal splits go below

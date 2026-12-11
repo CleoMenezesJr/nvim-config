@@ -61,13 +61,22 @@ vim.lsp.linked_editing_range.enable(true) -- editing an HTML/Vue opening tag ren
 vim.lsp.on_type_formatting.enable()       -- format as you type, for servers that support it
 vim.lsp.codelens.enable(true)             -- code lenses as virtual lines; run with grx
 vim.diagnostic.config({
+  -- Icons in the sign column; the statusline diagnostics segment reuses them
+  signs = {
+    text = {
+      [vim.diagnostic.severity.ERROR] = " ",
+      [vim.diagnostic.severity.WARN] = " ",
+      [vim.diagnostic.severity.INFO] = " ",
+      [vim.diagnostic.severity.HINT] = " ",
+    },
+  },
   virtual_text = true,
   -- virtual_lines = true,
   underline = true
 })
 
 -- A set of options for better completion experience. See `:h completeopt`
-vim.opt.completeopt = { "menuone", "noinsert", "preinsert", "popup" }
+vim.opt.completeopt = { "menuone", "noinsert", "preinsert", "popup", "preselect" }
 
 -- Hides the ins-completion-menu messages. See `:h shm-c`
 vim.opt.shortmess:append "c"
@@ -128,6 +137,17 @@ local kind_hl = {
   Operator      = 'Operator',
   TypeParameter = 'Type',
 }
+
+-- Folds from the server's folding ranges, when it has them (else treesitter, init.lua)
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(ev)
+    local client = vim.lsp.get_client_by_id(ev.data.client_id)
+    if not (client and client:supports_method("textDocument/foldingRange")) then return end
+    for _, win in ipairs(vim.fn.win_findbuf(ev.buf)) do
+      vim.wo[win][0].foldexpr = "v:lua.vim.lsp.foldexpr()"
+    end
+  end,
+})
 
 vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(ev)

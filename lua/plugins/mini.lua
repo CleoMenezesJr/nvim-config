@@ -10,7 +10,12 @@ vim.pack.add({
 -- MINI FILES
 -- ============================================================================
 
-require('mini.files').setup()
+require('mini.files').setup({
+  options = {
+    permanent_delete = false,         -- deleted entries go to mini.files' trash
+    use_as_default_explorer = false,  -- directories open in the builtin `dir` browser
+  },
+})
 
 vim.keymap.set("n", "-", "<CMD>lua MiniFiles.open()<CR>", { desc = "Open Files" })
 
@@ -18,12 +23,7 @@ vim.keymap.set("n", "-", "<CMD>lua MiniFiles.open()<CR>", { desc = "Open Files" 
 -- MINI PAIRS
 -- ============================================================================
 
-require('mini.pairs').setup({
-  options = {
-    permanent_delete = false,
-    use_as_default_explorer = false,
-  },
-})
+require('mini.pairs').setup()
 
 -- ============================================================================
 -- MINI MAP

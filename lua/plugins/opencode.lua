@@ -52,7 +52,7 @@ vim.api.nvim_create_autocmd("User", {
       end
       vim.cmd("botright vsplit")
       vim.api.nvim_win_set_buf(0, term.buf)
-      vim.api.nvim_win_set_width(0, math.floor(vim.o.columns * opencode_term_opts.win.width))
+      vim.api.nvim_win_resize(0, math.floor(vim.o.columns * opencode_term_opts.win.width), -1)
     end)
   end,
 })

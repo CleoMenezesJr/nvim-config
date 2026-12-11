@@ -72,26 +72,8 @@ vim.api.nvim_create_autocmd('VimEnter', {
   callback = function() commit_lockfile(false) end,
 })
 
--- Remove plugins that are on disk/in the lockfile but no longer vim.pack.add()-ed
--- by this config. Deleting triggers PackChanged, so the cleaned lock gets committed.
-vim.api.nvim_create_user_command('PackClean', function()
-  local stale = vim.iter(vim.pack.get())
-      :filter(function(p) return not p.active end)
-      :map(function(p) return p.spec.name end)
-      :totable()
-  if #stale == 0 then
-    vim.notify('vim.pack: nenhum plugin órfão')
-    return
-  end
-  vim.pack.del(stale)
-end, { desc = 'Delete plugins no longer added by the config' })
-
--- Update every plugin and apply without the confirmation buffer.
-vim.api.nvim_create_user_command('PackUpdate', function()
-  vim.pack.update(nil, { force = true })
-end, { desc = 'Update all plugins (lockfile is auto-committed)' })
-
--- After a `git pull` brings a new lockfile, align installed plugins with it.
-vim.api.nvim_create_user_command('PackSync', function()
-  vim.pack.update(nil, { target = 'lockfile', force = true })
-end, { desc = 'Checkout plugins at the revisions in the lockfile' })
+-- Plugin management uses the built-in commands (Nvim 0.13); each triggers
+-- PackChanged, so the lockfile is committed as above:
+--   :packupdate!            update every plugin without the confirmation buffer
+--   :packupdate! ++lockfile align plugins with the lockfile (e.g. after git pull)
+--   :packdel ++all          remove plugins no longer vim.pack.add()-ed

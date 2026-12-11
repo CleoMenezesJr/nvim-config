@@ -10,7 +10,7 @@ local ts = require("nvim-treesitter")
 -- the branch of an installed plugin on its own, so ask for a sync and bail out.
 if type(ts.get_available) ~= "function" then
   vim.schedule(function()
-    vim.notify("nvim-treesitter is on the old `master` branch: run :PackSync and restart", vim.log.levels.WARN)
+    vim.notify("nvim-treesitter is on the old `master` branch: run :packupdate! ++lockfile nvim-treesitter and restart", vim.log.levels.WARN)
   end)
   return
 end
@@ -24,26 +24,35 @@ local ensure_installed = {
 
 local max_filesize = 100 * 1024 -- no treesitter for files over 100 KB
 
--- Run `cb` once the tree-sitter CLI is available, installing it via mason if needed.
-local function with_cli(cb)
-  if vim.fn.executable("tree-sitter") == 1 then return cb() end
+local async = vim.async
+
+-- Inside a task: make sure the tree-sitter CLI exists, installing it via mason if needed.
+local function ensure_cli()
+  if vim.fn.executable("tree-sitter") == 1 then return true end
   local ok, registry = pcall(require, "mason-registry")
   if not ok then
     vim.notify("treesitter: tree-sitter CLI not found and mason is unavailable", vim.log.levels.WARN)
-    return
+    return false
   end
-  registry.refresh(function()
-    local pkg = registry.get_package("tree-sitter-cli")
-    if pkg:is_installed() then return vim.schedule(cb) end
-    vim.notify("treesitter: installing tree-sitter CLI via mason…")
-    pkg:install({}, vim.schedule_wrap(function(success, err)
-      if success then
-        cb()
-      else
-        vim.notify("treesitter: failed to install tree-sitter CLI\n" .. tostring(err), vim.log.levels.ERROR)
-      end
-    end))
-  end)
+  async.await(registry.refresh)
+  async.await(vim.schedule) -- back on the main loop before calling the API again
+  local pkg = registry.get_package("tree-sitter-cli")
+  if pkg:is_installed() then return true end
+  vim.notify("treesitter: installing tree-sitter CLI via mason…")
+  local success, err = async.await(function(done) pkg:install({}, done) end)
+  async.await(vim.schedule)
+  if not success then
+    vim.notify("treesitter: failed to install tree-sitter CLI\n" .. tostring(err), vim.log.levels.ERROR)
+  end
+  return success
+end
+
+-- Inside a task: install parsers (CLI first). Returns true on success.
+local function install(langs)
+  if not ensure_cli() then return false end
+  local err = async.await(function(done) ts.install(langs):await(done) end)
+  async.await(vim.schedule)
+  return not err
 end
 
 local function start(buf, lang)
@@ -60,10 +69,8 @@ vim.api.nvim_create_autocmd("FileType", {
     if not lang or start(ev.buf, lang) then return end
     -- Parser missing: install it if nvim-treesitter knows the language, then start.
     if not vim.list_contains(ts.get_available(), lang) then return end
-    with_cli(function()
-      ts.install(lang):await(vim.schedule_wrap(function(err)
-        if not err then start(ev.buf, lang) end
-      end))
+    async.run(function()
+      if install(lang) then start(ev.buf, lang) end
     end)
   end,
 })
@@ -75,16 +82,15 @@ vim.api.nvim_create_autocmd("VimEnter", {
     local installed = ts.get_installed()
     local missing = vim.tbl_filter(function(l) return not vim.list_contains(installed, l) end, ensure_installed)
     if #missing == 0 then return end
-    with_cli(function()
-      ts.install(missing):await(vim.schedule_wrap(function()
-        -- Light up buffers that were opened while their parser was being built.
-        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-          if vim.api.nvim_buf_is_loaded(buf) and not vim.treesitter.highlighter.active[buf] then
-            local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
-            if lang then start(buf, lang) end
-          end
+    async.run(function()
+      if not install(missing) then return end
+      -- Light up buffers that were opened while their parser was being built.
+      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.api.nvim_buf_is_loaded(buf) and not vim.treesitter.highlighter.active[buf] then
+          local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+          if lang then start(buf, lang) end
         end
-      end))
+      end
     end)
   end,
 })

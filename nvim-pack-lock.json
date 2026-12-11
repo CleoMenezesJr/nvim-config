@@ -37,7 +37,7 @@
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "mason-registry": {
-      "rev": "ed26ea612d15d39bf0555a3c79aa27faac2eff3e",
+      "rev": "9c784e6a22be2301dd9c72e33ffc8f43929f8268",
       "src": "https://github.com/mason-org/mason-registry"
     },
     "mason.nvim": {

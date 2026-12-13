@@ -13,7 +13,7 @@
       "src": "https://github.com/saghen/blink.cmp"
     },
     "claudecode.nvim": {
-      "rev": "469f0124d51f373434e0b466877274c2cc7c02d2",
+      "rev": "15e37a55c12f98e0f9e8a064192b8db513643457",
       "src": "https://github.com/coder/claudecode.nvim"
     },
     "codecompanion.nvim": {
@@ -37,7 +37,7 @@
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "mason-registry": {
-      "rev": "b9b073966b1fdcde9ffca82b8c16b61820cde884",
+      "rev": "dfc994daf040e9901dafa548027e029040decb16",
       "src": "https://github.com/mason-org/mason-registry"
     },
     "mason.nvim": {
@@ -77,7 +77,7 @@
       "src": "https://github.com/linw1995/nvim-mcp"
     },
     "nvim-treesitter": {
-      "rev": "a7250f678e38943f12cd72c6d962ad564626c0aa",
+      "rev": "194492ac65136f5ad94e1815624cc8c2c59851c1",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },

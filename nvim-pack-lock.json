@@ -17,7 +17,7 @@
       "src": "https://github.com/coder/claudecode.nvim"
     },
     "codecompanion.nvim": {
-      "rev": "aa3b23e01fd192f7fa61edb4e84003102645095f",
+      "rev": "bebdb352dff7d0f220c15fde45d02d51ecdf7f47",
       "src": "https://github.com/olimorris/codecompanion.nvim"
     },
     "friendly-snippets": {
@@ -37,7 +37,7 @@
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "mason-registry": {
-      "rev": "dfc994daf040e9901dafa548027e029040decb16",
+      "rev": "c7d26eca767422173e715c090ff8857279d25831",
       "src": "https://github.com/mason-org/mason-registry"
     },
     "mason.nvim": {
@@ -69,7 +69,7 @@
       "src": "https://github.com/MunifTanjim/nui.nvim"
     },
     "nvim-lspconfig": {
-      "rev": "679e0746bcc04d523235fe5c3af5a11bd5edf75d",
+      "rev": "6b6f65de414c5e5962ce4f68e2a73bb4affcf334",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-mcp": {
@@ -86,7 +86,7 @@
       "src": "https://github.com/nvim-tree/nvim-web-devicons"
     },
     "onedark.nvim": {
-      "rev": "e13e96429419e10592b8b2d5fd47cde8321d0514",
+      "rev": "d2f3498662c69e5853a0a628160a979eba0b3d56",
       "src": "https://github.com/navarasu/onedark.nvim"
     },
     "opencode.nvim": {

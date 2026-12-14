@@ -17,7 +17,7 @@
       "src": "https://github.com/coder/claudecode.nvim"
     },
     "codecompanion.nvim": {
-      "rev": "bebdb352dff7d0f220c15fde45d02d51ecdf7f47",
+      "rev": "ce09e2f68ab377a40227d1b46876156696dffdc1",
       "src": "https://github.com/olimorris/codecompanion.nvim"
     },
     "friendly-snippets": {
@@ -37,7 +37,7 @@
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "mason-registry": {
-      "rev": "c7d26eca767422173e715c090ff8857279d25831",
+      "rev": "55c33c01031ce0d13e74197430393dcc3b5ea348",
       "src": "https://github.com/mason-org/mason-registry"
     },
     "mason.nvim": {
@@ -82,7 +82,7 @@
       "version": "'main'"
     },
     "nvim-web-devicons": {
-      "rev": "ff24e6b2dca4468aceb55418aa6938273dadb8eb",
+      "rev": "f7a6f1276208888ccea56ffb0f28cf4262b6b3ba",
       "src": "https://github.com/nvim-tree/nvim-web-devicons"
     },
     "onedark.nvim": {

@@ -115,7 +115,7 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
 })
 
 -- Always start in insert mode when focusing the claude/opencode terminal
-vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter" }, {
+vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter", "FocusGained" }, {
   group = augroup,
   pattern = "term://*",
   callback = function(ev)

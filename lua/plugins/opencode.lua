@@ -9,8 +9,43 @@ vim.pack.add({
 
 local opencode_cmd = "opencode"
 local opencode_term_opts = {
-  win = { position = "right", width = 0.35, enter = false },
+  -- enter: toggle/open focuses the terminal (insert via snacks start_insert
+  -- and the term://* autocmd in config/autocmd.lua, like Claude Code).
+  -- stack=false: don't stack below another right terminal (e.g. Claude) --
+  -- Snacks would split the column horizontally and halve the height.
+  win = { position = "right", width = 0.35, enter = true, stack = false },
 }
+
+-- Snacks equalizes same-position split windows on show: with Claude and
+-- OpenCode both on the right it resizes the OpenCode window to half height.
+-- After the window is (re)created, restore full height and give its
+-- snacks_win marker a distinct position so a later Claude show won't
+-- equalize it again.
+vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter", "BufWinEnter", "TermOpen" }, {
+  group = vim.api.nvim_create_augroup("opencode_term_layout", { clear = true }),
+  pattern = "term://*",
+  callback = function(ev)
+    if not vim.api.nvim_buf_get_name(ev.buf):find("opencode") then return end
+    local created = ev.event == "BufWinEnter" or ev.event == "TermOpen"
+    vim.defer_fn(function()
+      if not vim.api.nvim_buf_is_valid(ev.buf) then return end
+      local win = vim.fn.bufwinid(ev.buf)
+      if win == -1 then return end
+      if vim.api.nvim_win_get_config(win).relative ~= "" then return end -- floating: leave alone
+      local sw = vim.w[win].snacks_win
+      if created and sw then
+        sw.position = "right_opencode"
+        vim.w[win].snacks_win = sw
+      end
+      if sw or created then
+        vim.api.nvim_win_set_height(win, vim.o.lines) -- full height for the sidebar
+        if created then
+          vim.api.nvim_win_set_width(win, math.floor(vim.o.columns * opencode_term_opts.win.width))
+        end
+      end
+    end, 0)
+  end,
+})
 
 ---@type opencode.Opts
 vim.g.opencode_opts = {

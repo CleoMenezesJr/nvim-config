@@ -132,6 +132,7 @@ end
 
 require('config.keymap')
 require('config.autocmd')
+require('config.uncrustify')
 require('config.pack-lock') -- must run before any vim.pack.add()
 
 require('plugins.theme')

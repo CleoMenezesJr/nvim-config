@@ -43,6 +43,8 @@ local function clangd_cmd(dispatchers, config)
       "flatpak", "run", "--filesystem=host", "--command=" .. vim.uv.fs_realpath(clangd), sdk,
     }
   end
+  -- Without a .clang-format, don't format at all instead of imposing the LLVM style
+  table.insert(cmd, "--fallback-style=none")
   local dir = compile_commands_dir(root)
   if dir then table.insert(cmd, "--compile-commands-dir=" .. dir) end
   return vim.lsp.rpc.start(cmd, dispatchers, { cwd = root })
@@ -50,7 +52,21 @@ end
 
 -- Server configs
 local servers = {
-  clangd = { cmd = clangd_cmd },
+  clangd = {
+    cmd = clangd_cmd,
+    handlers = {
+      -- "Included header X is not used directly" is wrong for config.h and for
+      -- umbrella headers, both the norm in GNOME code
+      ["textDocument/publishDiagnostics"] = function(err, result, ctx)
+        if result then
+          result.diagnostics = vim.tbl_filter(function(d)
+            return d.code ~= "unused-includes"
+          end, result.diagnostics)
+        end
+        vim.lsp.handlers["textDocument/publishDiagnostics"](err, result, ctx)
+      end,
+    },
+  },
   lua_ls = {},
   -- vue_ls = {},
   ts_ls = {

@@ -6,8 +6,51 @@ vim.pack.add({
 local vue_ls_path = vim.fn.expand("$MASON/packages/vue-language-server")
 local vue_plugin_path = vue_ls_path .. "/node_modules/@vue/language-server"
 
+-- SDK ("org.gnome.Sdk//master") of the Flatpak manifest at the project root, if any
+local function flatpak_sdk(root)
+  for _, path in ipairs(vim.fn.glob(root .. "/*.json", true, true)) do
+    local text = table.concat(vim.fn.readfile(path), "\n")
+    local sdk = text:match('"sdk"%s*:%s*"([^"]+)"')
+    local version = text:match('"runtime%-version"%s*:%s*"([^"]+)"')
+    if sdk and version then return sdk .. "//" .. version end
+  end
+end
+
+-- Directory of the most recently generated compile_commands.json
+local function compile_commands_dir(root)
+  local newest, newest_time
+  for _, dir in ipairs({ "", "/build", "/_build", "/builddir", "/build/*", "/_build/*" }) do
+    for _, path in ipairs(vim.fn.glob(root .. dir .. "/compile_commands.json", true, true)) do
+      local time = vim.fn.getftime(path)
+      if not newest_time or time > newest_time then
+        newest, newest_time = vim.fs.dirname(path), time
+      end
+    end
+  end
+  return newest
+end
+
+-- Flatpak projects (Epiphany and other GNOME apps) are compiled against headers that
+-- only exist inside their SDK, so clangd has to run in there to resolve them.
+local function clangd_cmd(dispatchers, config)
+  local root = config.root_dir or vim.fn.getcwd()
+  local cmd = { "clangd" }
+  local sdk = flatpak_sdk(root)
+  local clangd = vim.fn.exepath("clangd")
+  if sdk and clangd ~= "" and vim.fn.executable("flatpak-spawn") == 1 then
+    cmd = {
+      "flatpak-spawn", "--host", "--watch-bus",
+      "flatpak", "run", "--filesystem=host", "--command=" .. vim.uv.fs_realpath(clangd), sdk,
+    }
+  end
+  local dir = compile_commands_dir(root)
+  if dir then table.insert(cmd, "--compile-commands-dir=" .. dir) end
+  return vim.lsp.rpc.start(cmd, dispatchers, { cwd = root })
+end
+
 -- Server configs
 local servers = {
+  clangd = { cmd = clangd_cmd },
   lua_ls = {},
   -- vue_ls = {},
   ts_ls = {
@@ -56,7 +99,6 @@ end
 
 -- LSP features
 vim.lsp.inlay_hint.enable()
-vim.lsp.inline_completion.enable()
 vim.lsp.linked_editing_range.enable(true) -- editing an HTML/Vue opening tag renames its closing tag
 vim.lsp.on_type_formatting.enable()       -- format as you type, for servers that support it
 vim.lsp.codelens.enable(true)             -- code lenses as virtual lines; run with grx

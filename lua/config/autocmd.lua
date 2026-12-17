@@ -130,6 +130,31 @@ vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter", "FocusGained" }, {
   end,
 })
 
+-- 'scrolloffpad' (init.lua) pushes the end of the buffer to the middle of the window
+-- as soon as a terminal leaves insert mode, leaving it half empty
+vim.api.nvim_create_autocmd({ "TermOpen", "BufWinEnter" }, {
+  group = augroup,
+  pattern = "term://*",
+  callback = function(ev)
+    for _, win in ipairs(vim.fn.win_findbuf(ev.buf)) do
+      vim.wo[win][0].scrolloffpad = 0
+    end
+  end,
+})
+
+-- Scrolling the claude/opencode terminal with the mouse leaves insert mode (that is how
+-- its history is read). Go back to it once scrolled down to the end again.
+local wheel_down = vim.keycode("<ScrollWheelDown>")
+vim.on_key(function(key, typed)
+  if key ~= wheel_down and typed ~= wheel_down then return end
+  vim.schedule(function()
+    if vim.api.nvim_get_mode().mode ~= "nt" then return end
+    local name = vim.api.nvim_buf_get_name(0)
+    if not (name:find("claude") or name:find("opencode")) then return end
+    if vim.fn.line("w$") == vim.fn.line("$") then vim.cmd.startinsert() end
+  end)
+end, vim.api.nvim_create_namespace("terminal_wheel"))
+
 -- Auto-update plugins on startup at most once every 12 hours; ask to restart if any were updated
 vim.api.nvim_create_autocmd("VimEnter", {
   once = true,

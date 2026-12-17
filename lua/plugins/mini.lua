@@ -25,39 +25,60 @@ vim.keymap.set("n", "-", "<CMD>lua MiniFiles.open()<CR>", { desc = "Open Files" 
 
 require('mini.pairs').setup()
 
+-- <CR> never accepts a completion, only <C-y> does: close the menu, keep what was
+-- typed and break the line (through mini.pairs, so {|} still expands)
+vim.keymap.set('i', '<CR>', function()
+  local close_menu = vim.fn.pumvisible() == 1 and vim.keycode('<C-e>') or ''
+  return close_menu .. MiniPairs.cr()
+end, { expr = true, replace_keycodes = false, desc = 'New line' })
+
 -- ============================================================================
 -- MINI MAP
 -- ============================================================================
 
 require('mini.map').setup()
 
-local augroup = vim.api.nvim_create_augroup("MiniMapAutoHide", { clear = true })
+-- The map sits on the right edge of the active file's window and follows the focus
+-- between splits. It is hidden while a terminal or another special window is active;
+-- floating windows (pickers, hovers, the map itself) leave it where it was.
+local function is_float(win)
+  return vim.api.nvim_win_get_config(win).relative ~= ""
+end
 
-local map_hidden_by_exclude = false
+local map_anchor -- window the map is attached to
 
--- TermOpen fires AFTER WinEnter when using Snacks (window is created first, then
--- the terminal process starts). So we close the map here directly rather than
--- relying on WinEnter to see the flag in time.
-vim.api.nvim_create_autocmd("TermOpen", {
-  group = augroup,
-  callback = function(args)
-    vim.b[args.buf].minimap_disable = true
-    map_hidden_by_exclude = true
-    MiniMap.close()
-  end,
-})
+-- mini.map only knows how to stick to the editor's edge, and goes back there on
+-- every refresh, so move it to the window right after
+local refresh = MiniMap.refresh
+MiniMap.refresh = function(...)
+  refresh(...)
+  local map = MiniMap.current.win_data[vim.api.nvim_get_current_tabpage()]
+  if not (map and vim.api.nvim_win_is_valid(map)) then return end
+  if not (map_anchor and vim.api.nvim_win_is_valid(map_anchor)) then return end
+  vim.api.nvim_win_set_config(map, {
+    relative = "win",
+    win = map_anchor,
+    anchor = "NE",
+    row = 0,
+    col = vim.api.nvim_win_get_width(map_anchor),
+    height = vim.api.nvim_win_get_height(map_anchor),
+  })
+end
 
-vim.api.nvim_create_autocmd("WinEnter", {
-  group = augroup,
-  callback = function()
-    if vim.b.minimap_disable then
-      map_hidden_by_exclude = true
+vim.api.nvim_create_autocmd({ "VimEnter", "WinEnter", "BufEnter", "TermOpen", "WinResized" }, {
+  group = vim.api.nvim_create_augroup("MiniMapFollow", { clear = true }),
+  -- Scheduled: a terminal's window is entered before its buffer becomes a terminal
+  callback = vim.schedule_wrap(function()
+    local win = vim.api.nvim_get_current_win()
+    if is_float(win) then return end
+    local is_file = vim.bo.buftype == "" or vim.bo.buftype == "help"
+    if is_file and not vim.b.minimap_disable then
+      map_anchor = win
+      MiniMap.open() -- only refreshes when already open
+    else
       MiniMap.close()
-    elseif map_hidden_by_exclude then
-      map_hidden_by_exclude = false
-      MiniMap.open()
     end
-  end,
+  end),
 })
 
 -- ============================================================================

@@ -37,7 +37,7 @@
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "mason-registry": {
-      "rev": "763f76086f6d315ad58f81f20a41e65a6982e5a6",
+      "rev": "b341fd449fd06c717738d59298efc33f798ecff3",
       "src": "https://github.com/mason-org/mason-registry"
     },
     "mason.nvim": {
@@ -69,7 +69,7 @@
       "src": "https://github.com/MunifTanjim/nui.nvim"
     },
     "nvim-lspconfig": {
-      "rev": "f196f193519c804a86a0bf84d31663c3e80f6625",
+      "rev": "6658acf2ccc5234cc779207df69e0c82abb6b5f4",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-mcp": {
@@ -86,7 +86,7 @@
       "src": "https://github.com/nvim-tree/nvim-web-devicons"
     },
     "onedark.nvim": {
-      "rev": "8bdecba8ab17ce2736e878631e9b2e2b433998ac",
+      "rev": "b011f0eb58f2ffb2d84dc10017e28f3adf6db5a3",
       "src": "https://github.com/navarasu/onedark.nvim"
     },
     "opencode.nvim": {

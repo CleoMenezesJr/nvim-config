@@ -25,6 +25,13 @@ vim.keymap.set("n", "-", "<CMD>lua MiniFiles.open()<CR>", { desc = "Open Files" 
 
 require('mini.pairs').setup()
 
+-- <CR> never accepts a completion, only <C-y> does: close the menu, keep what was
+-- typed and break the line (through mini.pairs, so {|} still expands)
+vim.keymap.set('i', '<CR>', function()
+  local close_menu = vim.fn.pumvisible() == 1 and vim.keycode('<C-e>') or ''
+  return close_menu .. MiniPairs.cr()
+end, { expr = true, replace_keycodes = false, desc = 'New line' })
+
 -- ============================================================================
 -- MINI MAP
 -- ============================================================================

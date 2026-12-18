@@ -17,8 +17,49 @@ local function notify(msg, level)
   vim.schedule(function() vim.notify('vim.pack: ' .. msg, level) end)
 end
 
+-- git commands that talk to the remote (fetch/pull/push) need the host's SSH
+-- agent when running inside Flatpak.
+local function remote_git(args)
+  local cmd = push_on_host and { 'flatpak-spawn', '--host', 'git', '-C', config_dir } or { 'git' }
+  vim.list_extend(cmd, args)
+  return cmd
+end
+
+local M = {}
+
+-- Check the remote for new commits before updating plugins, and pull them
+-- first, so the lockfile commit made after the update lands on top of the
+-- remote instead of diverging from it. Calls `on_done(ok)` on the main loop;
+-- `ok` is false when the pull failed and the update should not run.
+function M.sync_before_update(on_done)
+  local done = vim.schedule_wrap(on_done)
+  vim.system(remote_git({ 'fetch', '--quiet' }), { cwd = config_dir, text = true, timeout = 15000 }, function(fetch)
+    if fetch.code ~= 0 then
+      notify('não foi possível verificar commits no remoto (git fetch)\n' .. (fetch.stderr or ''), vim.log.levels.WARN)
+      return done(true)
+    end
+    -- Callbacks run in a fast event context, where :wait() is not allowed,
+    -- so each step chains the next one asynchronously.
+    vim.system({ 'git', 'rev-list', '--count', 'HEAD..@{u}' }, { cwd = config_dir, text = true }, function(count)
+      local incoming = tonumber(vim.trim(count.stdout or '')) or 0
+      if count.code ~= 0 or incoming == 0 then return done(true) end
+
+      notify(('%d commit(s) novo(s) no remoto, puxando antes de atualizar'):format(incoming), vim.log.levels.INFO)
+      vim.system(remote_git({ 'pull', '--rebase', '--autostash', '--quiet' }), { cwd = config_dir, text = true, timeout = 30000 }, function(pull)
+        if pull.code == 0 then
+          notify('commits do remoto aplicados (git pull)', vim.log.levels.INFO)
+          return done(true)
+        end
+        notify('falha no git pull, atualização de plugins cancelada\n' .. (pull.stderr or ''), vim.log.levels.ERROR)
+        -- Don't leave the repo mid-rebase; the user resolves it by hand.
+        vim.system({ 'git', 'rebase', '--abort' }, { cwd = config_dir }, function() done(false) end)
+      end)
+    end)
+  end)
+end
+
 local function push_lockfile(sync)
-  local cmd = push_on_host and { 'flatpak-spawn', '--host', 'git', '-C', config_dir, 'push' } or { 'git', 'push' }
+  local cmd = remote_git({ 'push' })
   local opts = { cwd = config_dir, text = true, timeout = 15000 }
   local function on_push(res)
     if res.code == 0 then
@@ -99,3 +140,5 @@ vim.api.nvim_create_autocmd('VimEnter', {
 --   :packupdate!            update every plugin without the confirmation buffer
 --   :packupdate! ++lockfile align plugins with the lockfile (e.g. after git pull)
 --   :packdel ++all          remove plugins no longer vim.pack.add()-ed
+
+return M

@@ -173,38 +173,43 @@ vim.api.nvim_create_autocmd("VimEnter", {
         end
       end
 
-      local updated = {}
-      local listener = vim.api.nvim_create_autocmd("PackChanged", {
-        callback = function(ev)
-          if ev.data.kind == "update" then
-            updated[#updated + 1] = ev.data.spec.name
+      -- Pull new commits from the remote first so the lockfile commit made
+      -- after the update doesn't diverge from it
+      require("config.pack-lock").sync_before_update(function(ok)
+        if not ok then return end
+        local updated = {}
+        local listener = vim.api.nvim_create_autocmd("PackChanged", {
+          callback = function(ev)
+            if ev.data.kind == "update" then
+              updated[#updated + 1] = ev.data.spec.name
+            end
+          end,
+        })
+        vim.pack.update(nil, { force = true })
+        pcall(vim.api.nvim_del_autocmd, listener)
+        -- vim.pack progress reports are vim.schedule_wrap'd, so defer until
+        -- after those callbacks drain from the queue
+        vim.schedule(function()
+          -- Record the timestamp of this update check
+          local sf = io.open(stamp_path, "w")
+          if sf then
+            sf:write(tostring(now))
+            sf:close()
           end
-        end,
-      })
-      vim.pack.update(nil, { force = true })
-      pcall(vim.api.nvim_del_autocmd, listener)
-      -- vim.pack progress reports are vim.schedule_wrap'd, so defer until
-      -- after those callbacks drain from the queue
-      vim.schedule(function()
-        -- Record the timestamp of this update check
-        local sf = io.open(stamp_path, "w")
-        if sf then
-          sf:write(tostring(now))
-          sf:close()
-        end
-        vim.cmd("echo ''")
-        if #updated > 0 then
-          local choice = vim.fn.confirm(
-            ("Updated: %s\n\nRestart Neovim?"):format(table.concat(updated, ", ")),
-            "&Yes\n&No",
-            2
-          )
-          if choice == 1 then
-            vim.cmd("restart")
+          vim.cmd("echo ''")
+          if #updated > 0 then
+            local choice = vim.fn.confirm(
+              ("Updated: %s\n\nRestart Neovim?"):format(table.concat(updated, ", ")),
+              "&Yes\n&No",
+              2
+            )
+            if choice == 1 then
+              vim.cmd("restart")
+            end
+          else
+            vim.notify("All plugins up to date", vim.log.levels.INFO)
           end
-        else
-          vim.notify("All plugins up to date", vim.log.levels.INFO)
-        end
+        end)
       end)
     end)
   end,

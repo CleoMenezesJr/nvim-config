@@ -5,7 +5,7 @@
       "src": "https://github.com/f-person/auto-dark-mode.nvim"
     },
     "avante.nvim": {
-      "rev": "ca06d157279e658a3c585750dc1c92711b7bb1ba",
+      "rev": "8b5e32181aa7ecf3e05203a0505c476b6df80c67",
       "src": "https://github.com/yetone/avante.nvim"
     },
     "blink.cmp": {
@@ -37,7 +37,7 @@
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "mason-registry": {
-      "rev": "298a9578b46db94c3a02d4eb38649065a9391482",
+      "rev": "e3a6c46eb737622b7265cc037815f752604c816b",
       "src": "https://github.com/mason-org/mason-registry"
     },
     "mason.nvim": {
@@ -77,7 +77,7 @@
       "src": "https://github.com/linw1995/nvim-mcp"
     },
     "nvim-treesitter": {
-      "rev": "f06404ea8171441169e7007c9d2729942e864db3",
+      "rev": "ac130d8d0b6bbcd7e1bb77c350790739557b224b",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
@@ -90,7 +90,7 @@
       "src": "https://github.com/navarasu/onedark.nvim"
     },
     "opencode.nvim": {
-      "rev": "4851ae503585dc5142ad66a98e8952a74e1f7b3a",
+      "rev": "ba6ba8efe67da891499e34901f568281f2d861fd",
       "src": "https://github.com/nickjvandyke/opencode.nvim"
     },
     "plenary.nvim": {

@@ -134,6 +134,7 @@ require('config.keymap')
 require('config.autocmd')
 require('config.uncrustify')
 require('config.pack-lock') -- must run before any vim.pack.add()
+require('config.agent_follow')
 
 require('plugins.theme')
 require('plugins.netrw')

@@ -54,7 +54,7 @@ end
 
 -- First changed line in `new` compared to `old` (lists of lines)
 local function first_change(old, new)
-  local hunks = vim.diff(table.concat(old, "\n") .. "\n", table.concat(new, "\n") .. "\n",
+  local hunks = vim.text.diff(table.concat(old, "\n") .. "\n", table.concat(new, "\n") .. "\n",
     { result_type = "indices" })
   local h = hunks and hunks[1]
   if not h then return nil end

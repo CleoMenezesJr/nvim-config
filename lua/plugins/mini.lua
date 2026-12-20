@@ -65,20 +65,69 @@ MiniMap.refresh = function(...)
   })
 end
 
-vim.api.nvim_create_autocmd({ "VimEnter", "WinEnter", "BufEnter", "TermOpen", "WinResized" }, {
-  group = vim.api.nvim_create_augroup("MiniMapFollow", { clear = true }),
-  -- Scheduled: a terminal's window is entered before its buffer becomes a terminal
-  callback = vim.schedule_wrap(function()
-    local win = vim.api.nvim_get_current_win()
-    if is_float(win) then return end
-    local is_file = vim.bo.buftype == "" or vim.bo.buftype == "help"
-    if is_file and not vim.b.minimap_disable then
-      map_anchor = win
-      MiniMap.open() -- only refreshes when already open
-    else
-      MiniMap.close()
+-- Whether any line on screen in `win` reaches the columns the map covers, counting
+-- inline virtual text (inlay hints) and end-of-line virtual text (diagnostics)
+local function covers_code(win)
+  local info = vim.fn.getwininfo(win)[1]
+  local buf = info.bufnr
+  local free = info.width - info.textoff - MiniMap.config.window.width
+  return vim.api.nvim_win_call(win, function()
+    local leftcol = vim.fn.winsaveview().leftcol
+    local lnum = info.topline
+    while lnum <= info.botline do
+      local width
+      local fold_end = vim.fn.foldclosedend(lnum)
+      if fold_end ~= -1 then
+        width = vim.fn.strdisplaywidth(vim.fn.foldtextresult(lnum))
+      else
+        width = vim.fn.virtcol({ lnum, "$" }) - 1 -- includes inline virtual text
+        local marks = vim.api.nvim_buf_get_extmarks(buf, -1, { lnum - 1, 0 }, { lnum - 1, -1 },
+          { details = true })
+        for _, mark in ipairs(marks) do
+          local d = mark[4]
+          if d.virt_text and d.virt_text_pos == "eol" then
+            for _, chunk in ipairs(d.virt_text) do
+              width = width + vim.fn.strdisplaywidth(chunk[1])
+            end
+          end
+        end
+        width = width - leftcol
+      end
+      if width > free then return true end
+      lnum = fold_end ~= -1 and fold_end + 1 or lnum + 1
     end
-  end),
+    return false
+  end)
+end
+
+-- Show the map on the active file's window, unless it would cover code there
+local function update()
+  local win = vim.api.nvim_get_current_win()
+  if is_float(win) then return end
+  local is_file = vim.bo.buftype == "" or vim.bo.buftype == "help"
+  if is_file and not vim.b.minimap_disable and not covers_code(win) then
+    map_anchor = win
+    MiniMap.open() -- only refreshes when already open
+  else
+    MiniMap.close()
+  end
+end
+
+local group = vim.api.nvim_create_augroup("MiniMapFollow", { clear = true })
+
+vim.api.nvim_create_autocmd({ "VimEnter", "WinEnter", "BufEnter", "TermOpen", "WinResized" }, {
+  group = group,
+  -- Scheduled: a terminal's window is entered before its buffer becomes a terminal
+  callback = vim.schedule_wrap(update),
+})
+
+-- Recheck when what's on screen changes; debounced, as these fire on every key
+local timer = assert(vim.uv.new_timer())
+vim.api.nvim_create_autocmd({ "WinScrolled", "TextChanged", "TextChangedI", "DiagnosticChanged", "LspNotify" }, {
+  group = group,
+  callback = function()
+    timer:start(100, 0, vim.schedule_wrap(update))
+  end,
 })
 
 -- ============================================================================

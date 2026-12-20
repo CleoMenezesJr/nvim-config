@@ -9,6 +9,24 @@ local M = {}
 
 local ns = vim.api.nvim_create_namespace("agent_follow")
 
+-- A socket of our own for the hook. The default one (nvim.<pid>.0) is unreliable under
+-- Flatpak: every instance runs in its own pid namespace with the same pid, all sharing
+-- one XDG_RUNTIME_DIR, so they fight over the same path and only the last one is reachable.
+-- Exported for the agent terminals started from here; `nvim-agent.*` lets the hook find it
+-- by claudecode port otherwise.
+do
+  local dir = vim.env.XDG_RUNTIME_DIR or vim.fn.stdpath("run")
+  local id = string.format("%x%x", vim.uv.hrtime(), math.random(0, 0xffffff))
+  local ok, addr = pcall(vim.fn.serverstart, dir .. "/nvim-agent." .. id)
+  if ok and addr ~= "" then vim.env.NVIM_AGENT_FOLLOW = addr end
+end
+
+-- Port of this Neovim's claudecode.nvim server, for the hook (Claude started outside Neovim)
+function M.claude_port()
+  local ok, cc = pcall(require, "claudecode")
+  return ok and cc.state and cc.state.port or nil
+end
+
 local function is_editor_win(win)
   if vim.api.nvim_win_get_config(win).relative ~= "" then return false end
   if vim.wo[win].diff then return false end
@@ -117,6 +135,16 @@ function M.notify(path, lnum)
   vim.schedule(function() M.show(path, lnum) end)
 end
 
+-- Whether `path` is inside this Neovim's project: the cwd of any tab (tab-local or global)
+local function in_project(path)
+  path = vim.fn.resolve(vim.fs.normalize(path))
+  for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+    local cwd = vim.fn.resolve(vim.fs.normalize(vim.fn.getcwd(-1, vim.api.nvim_tabpage_get_number(tab))))
+    if vim.fs.relpath(cwd, path) then return true end
+  end
+  return false
+end
+
 -- OpenCode: snapshot the buffer now, before opencode.nvim's scheduled :checktime
 vim.api.nvim_create_autocmd("User", {
   group = vim.api.nvim_create_augroup("agent_follow", { clear = true }),
@@ -125,7 +153,10 @@ vim.api.nvim_create_autocmd("User", {
     local data = ev.data and ev.data.event
     local file = data and (data.data or data.properties or {}).file
     if not file then return end
-    local buf = vim.fn.bufnr(vim.fn.fnamemodify(file, ":p"))
+    file = vim.fn.fnamemodify(file, ":p")
+    -- The OpenCode service is shared: its events cover every project, not just this one
+    if not in_project(file) then return end
+    local buf = vim.fn.bufnr(file)
     local old = buf ~= -1 and vim.api.nvim_buf_is_loaded(buf) and not vim.bo[buf].modified
         and vim.api.nvim_buf_get_lines(buf, 0, -1, false) or nil
     vim.schedule(function() M.show(file, nil, old) end)

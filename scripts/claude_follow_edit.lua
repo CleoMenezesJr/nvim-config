@@ -24,25 +24,37 @@ elseif resp.type == "create" then
   lnum = 1
 end
 
--- The Neovim to talk to: $NVIM, else the one that owns Claude's IDE lock file
-local server = os.getenv("NVIM")
-local port = os.getenv("CLAUDE_CODE_SSE_PORT")
-if (not server or server == "") and port then
-  local dir = os.getenv("CLAUDE_CONFIG_DIR") or (os.getenv("HOME") .. "/.claude")
-  local f = io.open(dir .. "/ide/" .. port .. ".lock")
-  if f then
-    local lock_ok, lock = pcall(vim.json.decode, f:read("a"))
-    f:close()
-    if lock_ok and lock.ideName == "Neovim" and lock.pid then
-      local run = os.getenv("XDG_RUNTIME_DIR") or ("/run/user/" .. vim.uv.getuid())
-      server = vim.fn.glob(run .. "/nvim." .. lock.pid .. ".*", false, true)[1]
+local function connect(addr)
+  if not addr or addr == "" then return nil end
+  local sock_ok, chan = pcall(vim.fn.sockconnect, "pipe", addr, { rpc = true })
+  if sock_ok and chan ~= 0 then return chan end
+end
+
+-- The Neovim to talk to. Not $NVIM nor the lock file's pid: under Flatpak every Neovim
+-- has the same pid and they share one runtime dir, so those reach whichever started last.
+-- 1. The Neovim whose terminal runs Claude (see config/agent_follow.lua)
+local chan = connect(os.getenv("NVIM_AGENT_FOLLOW"))
+-- 2. Claude started outside Neovim and connected with /ide: the one owning its port
+local port = tonumber(os.getenv("CLAUDE_CODE_SSE_PORT") or "")
+if not chan and port then
+  local run = os.getenv("XDG_RUNTIME_DIR") or ("/run/user/" .. vim.uv.getuid())
+  local socks = vim.fn.glob(run .. "/nvim-agent.*", false, true)
+  vim.list_extend(socks, vim.fn.glob(run .. "/.flatpak/*/xdg-run/nvim-agent.*", false, true))
+  for _, addr in ipairs(socks) do
+    local c = connect(addr)
+    if c then
+      local req_ok, p = pcall(vim.rpcrequest, c, "nvim_exec_lua",
+        "local ok, m = pcall(require, 'config.agent_follow') return ok and m.claude_port and m.claude_port() or nil", {})
+      if req_ok and p == port then
+        chan = c
+        break
+      end
+      vim.fn.chanclose(c)
     end
   end
 end
-if not server or server == "" then return end
+if not chan then return end
 
-local chan_ok, chan = pcall(vim.fn.sockconnect, "pipe", server, { rpc = true })
-if not chan_ok or chan == 0 then return end
 pcall(vim.rpcrequest, chan, "nvim_exec_lua",
   "local ok, m = pcall(require, 'config.agent_follow') if ok then m.notify(...) end",
   { path, lnum or vim.NIL })

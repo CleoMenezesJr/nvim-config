@@ -204,7 +204,15 @@ vim.api.nvim_create_autocmd("VimEnter", {
               2
             )
             if choice == 1 then
-              vim.cmd("restart")
+              -- Plain :qall fails on modified buffers or running terminal
+              -- jobs; let the user save/discard instead of erroring out
+              local ok, err = pcall(vim.cmd, [[restart +confirm\ qall]])
+              if not ok then
+                vim.notify(
+                  "Restart cancelled: " .. tostring(err):gsub("^.-E5201: ", ""),
+                  vim.log.levels.WARN
+                )
+              end
             end
           else
             vim.notify("All plugins up to date", vim.log.levels.INFO)

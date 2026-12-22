@@ -9,7 +9,7 @@
       "src": "https://github.com/yetone/avante.nvim"
     },
     "blink.cmp": {
-      "rev": "548789e0c5c799405d78fca3c89b2f855c1e5d10",
+      "rev": "450825b13c2a0053ce045c7401593e55343aa8db",
       "src": "https://github.com/saghen/blink.cmp"
     },
     "claudecode.nvim": {
@@ -37,7 +37,7 @@
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "mason-registry": {
-      "rev": "84a5c44a1245b2eb67097a79a02f7f662d1142f1",
+      "rev": "70429cd8ff99d87da52db9bfa9341d0b34add8bd",
       "src": "https://github.com/mason-org/mason-registry"
     },
     "mason.nvim": {
@@ -77,7 +77,7 @@
       "src": "https://github.com/linw1995/nvim-mcp"
     },
     "nvim-treesitter": {
-      "rev": "76b73e307f1f1f207780457cbdf94107dabbd01a",
+      "rev": "adb5e8f64e96dd372bc77aab5fdab6bc7544fef0",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
@@ -90,7 +90,7 @@
       "src": "https://github.com/navarasu/onedark.nvim"
     },
     "opencode.nvim": {
-      "rev": "ba6ba8efe67da891499e34901f568281f2d861fd",
+      "rev": "c944a699f88c02e6025b1caf275b111595ec19ff",
       "src": "https://github.com/nickjvandyke/opencode.nvim"
     },
     "plenary.nvim": {

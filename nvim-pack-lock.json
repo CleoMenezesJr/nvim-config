@@ -5,7 +5,7 @@
       "src": "https://github.com/f-person/auto-dark-mode.nvim"
     },
     "avante.nvim": {
-      "rev": "8645fb0679b794bdbf95004dc2ad6c69d650d02d",
+      "rev": "2e0af286bcf884d82ea301662d9c3924438009a0",
       "src": "https://github.com/yetone/avante.nvim"
     },
     "blink.cmp": {
@@ -17,7 +17,7 @@
       "src": "https://github.com/coder/claudecode.nvim"
     },
     "codecompanion.nvim": {
-      "rev": "652e3584987ba559151b36c359e1bc918e46541f",
+      "rev": "b42a68353ab6824418f13a9c4efeaf001b5c10f2",
       "src": "https://github.com/olimorris/codecompanion.nvim"
     },
     "friendly-snippets": {
@@ -33,11 +33,11 @@
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
     "lazydev.nvim": {
-      "rev": "ff2cbcba459b637ec3fd165a2be59b7bbaeedf0d",
+      "rev": "0583847fc59842925555f133113fe920dbce07c8",
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "mason-registry": {
-      "rev": "70429cd8ff99d87da52db9bfa9341d0b34add8bd",
+      "rev": "4f3927018b4d8974d8a7c2106d19bd14e2e1f637",
       "src": "https://github.com/mason-org/mason-registry"
     },
     "mason.nvim": {
@@ -77,7 +77,7 @@
       "src": "https://github.com/linw1995/nvim-mcp"
     },
     "nvim-treesitter": {
-      "rev": "adb5e8f64e96dd372bc77aab5fdab6bc7544fef0",
+      "rev": "bd2f04e914c14758628908b07439165861055615",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },

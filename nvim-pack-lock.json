@@ -5,7 +5,7 @@
       "src": "https://github.com/f-person/auto-dark-mode.nvim"
     },
     "avante.nvim": {
-      "rev": "ffebfbdca26e24de2bae1b6207777e0d92a20c4d",
+      "rev": "d0db61687f5f16f596aa91916ec6ebf3398d75a8",
       "src": "https://github.com/yetone/avante.nvim"
     },
     "blink.cmp": {
@@ -37,7 +37,7 @@
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "mason-registry": {
-      "rev": "cbb0e040019083c8f17a20cd9e3b50ba3148140b",
+      "rev": "28b76726069fea45f642cb4615a18319ffa22f05",
       "src": "https://github.com/mason-org/mason-registry"
     },
     "mason.nvim": {
@@ -49,7 +49,7 @@
       "src": "https://github.com/nvim-mini/mini.clue"
     },
     "mini.files": {
-      "rev": "bf671396edd8b462c98044376582bb3a2ce79a80",
+      "rev": "052452ba73af2d4b20d43788ea7c30c99f74f9ad",
       "src": "https://github.com/nvim-mini/mini.files"
     },
     "mini.map": {
@@ -69,7 +69,7 @@
       "src": "https://github.com/MunifTanjim/nui.nvim"
     },
     "nvim-lspconfig": {
-      "rev": "7a253809d86cb404ca0d9047882fef8f5254350e",
+      "rev": "f8af3741eff36b4034edcf7f624e461ce3e0d055",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-mcp": {

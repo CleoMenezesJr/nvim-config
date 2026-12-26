@@ -5,7 +5,7 @@
       "src": "https://github.com/f-person/auto-dark-mode.nvim"
     },
     "avante.nvim": {
-      "rev": "d0db61687f5f16f596aa91916ec6ebf3398d75a8",
+      "rev": "cb3b84fb0ab7510ad53534efab3927a63a37c56d",
       "src": "https://github.com/yetone/avante.nvim"
     },
     "blink.cmp": {
@@ -37,7 +37,7 @@
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "mason-registry": {
-      "rev": "22c449afb48c9835f46df43e4b7be62b01e8d0bc",
+      "rev": "bfde12ff375a92ba40c388a6c62f121446bd14fe",
       "src": "https://github.com/mason-org/mason-registry"
     },
     "mason.nvim": {
@@ -98,7 +98,7 @@
       "src": "https://github.com/nvim-lua/plenary.nvim"
     },
     "render-markdown.nvim": {
-      "rev": "d0eec75532054052517b493f70d9e804fb40a35c",
+      "rev": "980585a14875971b375d7736e1ac35152834fce0",
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
     "snacks.nvim": {

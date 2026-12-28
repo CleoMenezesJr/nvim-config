@@ -37,7 +37,7 @@
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "mason-registry": {
-      "rev": "cdbf192d1fa10ba3d00548bfac461391d7ec7630",
+      "rev": "540c5a5958bbb024ab1d6bc1bb17d95cc90d7b47",
       "src": "https://github.com/mason-org/mason-registry"
     },
     "mason.nvim": {
@@ -69,7 +69,7 @@
       "src": "https://github.com/MunifTanjim/nui.nvim"
     },
     "nvim-lspconfig": {
-      "rev": "d74c816c4917a3b752adb68b24f82c3900088705",
+      "rev": "cec147807bfc5a7f81e206ffe01ce529bd2c3622",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-mcp": {
@@ -77,7 +77,7 @@
       "src": "https://github.com/linw1995/nvim-mcp"
     },
     "nvim-treesitter": {
-      "rev": "8ba77e79d8d734ac2184bfee0aaff397d3eb7f49",
+      "rev": "46378f2964dad5cbbfb2f35a6035561f782f4e30",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },

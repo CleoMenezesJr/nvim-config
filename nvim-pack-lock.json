@@ -9,7 +9,7 @@
       "src": "https://github.com/yetone/avante.nvim"
     },
     "blink.cmp": {
-      "rev": "8f2c81103f2ca612fb8c7a81e493677e38fb1756",
+      "rev": "1601e16a46e2d1d62cf0e00a12ffbd792b6f7655",
       "src": "https://github.com/saghen/blink.cmp"
     },
     "claudecode.nvim": {
@@ -37,7 +37,7 @@
       "src": "https://github.com/folke/lazydev.nvim"
     },
     "mason-registry": {
-      "rev": "1f7d735ba95e73ba3dc3d5285cd983ca04d2048a",
+      "rev": "90fb98ac4632d5483941be56151d90c1f44922c8",
       "src": "https://github.com/mason-org/mason-registry"
     },
     "mason.nvim": {
@@ -69,7 +69,7 @@
       "src": "https://github.com/MunifTanjim/nui.nvim"
     },
     "nvim-lspconfig": {
-      "rev": "37967137030908f63fe654affe22d71cd2abf7d1",
+      "rev": "82a7c21e36349252857e12188f991c0316d1fa9e",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-mcp": {
@@ -77,7 +77,7 @@
       "src": "https://github.com/linw1995/nvim-mcp"
     },
     "nvim-treesitter": {
-      "rev": "5cc7f4c105f890c010edd75d70537d2062517b7e",
+      "rev": "3ca18ed2ea06d79102f9996e06551a5af2ec1814",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
